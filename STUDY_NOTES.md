@@ -16,8 +16,24 @@ Formato combinado: o código é explicado no chat, e eu digito e entendo cada pa
 | 7 | Testes: table-driven, `go test -race`, benchmarks | ⬜ |
 | 8 | Limite por chave (IP/usuário/API key) + limpeza de chaves ociosas | ⬜ |
 | 9 | Middleware HTTP (`429`, `Retry-After`, `X-RateLimit-*`) | ⬜ |
-| 10 | Interface `Limiter` + outros algoritmos (sliding window) / Redis | ⬜ |
-| 11 | Publicar: LICENSE, exemplos no pkg.go.dev, tag `v0.1.0` | ⬜ |
+| 10 | Interface `Limiter` comum, para trocar de algoritmo sem mudar o código de quem usa | ⬜ |
+| 11 | Implementar os principais algoritmos (ver tabela abaixo) | ⬜ |
+| 12 | Backend distribuído opcional (Redis) | ⬜ |
+| 13 | Publicar: LICENSE, exemplos no pkg.go.dev, tag `v0.1.0` | ⬜ |
+
+## Algoritmos que vamos implementar
+
+Cada algoritmo terá a sua implementação da interface `Limiter`, os seus testes e um benchmark.
+No final, comparamos todos: precisão, memória, comportamento com bursts e quando usar cada um.
+
+| Algoritmo | Ideia central | O que vamos aprender | Status |
+|---|---|---|---|
+| Token bucket | Balde com até `burst` tokens, reabastecido a `rate`/s | Refill preguiçoso, frações de token | ✅ |
+| Leaky bucket | Fila que escoa a uma vazão fixa | Saída suave, fila com tamanho limitado | ⬜ |
+| Fixed window counter | Contador por janela fixa (ex.: por minuto) | Simplicidade e o problema do burst na borda da janela | ⬜ |
+| Sliding window log | Guarda o timestamp de cada requisição | Precisão exata e o custo de memória | ⬜ |
+| Sliding window counter | Média ponderada da janela atual com a anterior | Aproximação boa com memória O(1) | ⬜ |
+| GCRA | Guarda só o "próximo horário permitido" (TAT) | Token bucket com um único valor; usado em Redis (redis-cell) | ⬜ |
 
 ## Pendências encontradas na revisão do código
 
@@ -35,7 +51,7 @@ Corrigir antes (ou durante) o passo 6. Tente achar e corrigir sozinho primeiro.
    `github.com/ferreirazdev/ratelimit`. Para `go get` funcionar, renomeie o repositório no GitHub para
    `ratelimit` (ou ajuste o `go.mod` para bater com o nome do repo).
 4. **Comentários de documentação (godoc)**: `Limiter`, `New`, `Allow`, `AllowN` e `Wait` ainda não têm
-   comentários `// Nome ...`. Isso conta para o passo 11 (pkg.go.dev).
+   comentários `// Nome ...`. Isso conta para o passo 13 (pkg.go.dev).
 
 ## Próximo passo em detalhe: passo 6 (fake clock)
 

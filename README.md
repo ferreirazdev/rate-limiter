@@ -1,6 +1,8 @@
 # ratelimit
 
-A small, dependency-free **token bucket** rate limiter for Go.
+A small, dependency-free rate limiter for Go.
+
+It currently implements the **token bucket** algorithm. The other main rate limiting algorithms are on the [Roadmap](#roadmap).
 
 > ⚠️ **Status: work in progress.** The API may change before `v1.0.0`. See the [Roadmap](#roadmap).
 
@@ -111,7 +113,15 @@ go run ./cmd/demo
 - [ ] Unit tests with a fake clock, the race detector and benchmarks
 - [ ] Per-key limiting (per IP, user or API key) with cleanup of idle keys
 - [ ] `net/http` middleware (`429` status, `Retry-After` and `X-RateLimit-*` headers)
-- [ ] `Limiter` interface with more algorithms (e.g. sliding window)
+- [ ] Common `Limiter` interface, so algorithms are interchangeable
+- [ ] Support for the main rate limiting algorithms:
+  - [x] Token bucket
+  - [ ] Leaky bucket
+  - [ ] Fixed window counter
+  - [ ] Sliding window log
+  - [ ] Sliding window counter
+  - [ ] GCRA (Generic Cell Rate Algorithm)
+- [ ] Guide comparing the algorithms (when to use each one)
 - [ ] Optional distributed backend (Redis)
 - [ ] Runnable examples on pkg.go.dev
 - [ ] License and first tagged release (`v0.1.0`)
